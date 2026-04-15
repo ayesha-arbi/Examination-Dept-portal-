@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExamPortal — University Document Request System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Jost:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+
+  <!-- ════════════════════════════════════════
+       LOGIN SCREEN
+  ════════════════════════════════════════ -->
+  <div id="login-screen">
+    <div class="login-left">
+      <div class="login-logo">
+        <div class="logo-box">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z" />
+          </svg>
+        </div>
+        <span class="logo-text">Exam<strong>Portal</strong></span>
+      </div>
+      <h1 class="login-heading">University<br />Document Request<br />Management System</h1>
+      <p class="login-tagline">Select your role and sign in to continue.</p>
+
+      <div class="role-tabs" id="role-tabs">
+        <button class="role-tab active" data-role="data-entry">
+          <span class="role-icon">📝</span><span class="role-label">Counter</span>
+        </button>
+        <button class="role-tab" data-role="department">
+          <span class="role-icon">🏛️</span><span class="role-label">Section</span>
+        </button>
+        <button class="role-tab" data-role="admin">
+          <span class="role-icon">⚙️</span><span class="role-label">Admin</span>
+        </button>
+      </div>
+
+      <div class="login-form">
+        <div class="field-group" id="dept-selector-wrap" style="display:none;">
+          <label class="field-label"> Your Section</label>
+          <div class="select-wrap">
+            <select class="field-select" id="login-dept">
+              <option value="">— Select Section —</option>
+              <option value="Result Section">Result Section</option>
+              <option value="Degree Section">Degree Section</option>
+              <option value="External Section">External Section</option>
+              <option value="Masters Section">Masters Section</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Username</label>
+          <input class="field-input" type="text" id="login-user" placeholder="Enter your username" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Password</label>
+          <input class="field-input" type="password" id="login-pass" placeholder="••••••••" />
+        </div>
+        <button class="btn-login" onclick="doLogin()">Sign In</button>
+        <p class="demo-note">Demo: any username &amp; password</p>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ════════════════════════════════════════
+       APP SHELL
+  ════════════════════════════════════════ -->
+  <div id="app" style="display:none;">
+
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="logo-box sm">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z" />
+          </svg>
+        </div>
+        <span class="logo-text sm">Exam<strong>Portal</strong></span>
+      </div>
+      <nav class="topbar-nav" id="topbar-nav"></nav>
+      <div class="topbar-right">
+        <div class="user-chip">
+          <div class="user-avatar" id="user-avatar">?</div>
+          <div class="user-info">
+            <div class="user-name" id="user-name-disp">—</div>
+            <div class="user-role-lbl" id="user-role-disp">—</div>
+          </div>
+        </div>
+        <button class="btn-logout" onclick="doLogout()">Logout</button>
+      </div>
+    </header>
+
+    <!-- ══ PAGE: DATA ENTRY ══ -->
+    <main class="page" id="page-entry">
+      <div class="page-content">
+
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">New Document Request</h2>
+            <p class="page-sub">Fill all fields to submit. Fee is auto-calculated.</p>
+          </div>
+          <div class="req-id-tag">Request ID: <strong id="entry-req-id">—</strong></div>
+        </div>
+
+        <div class="form-card">
+
+          <!-- § 1 Student Information -->
+          <div class="form-section">
+            <div class="section-heading"><span class="section-dot"></span> Student Information</div>
+            <div class="form-grid">
+
+              <div class="field-group">
+                <label class="field-label">Full Name <span class="req-star">*</span></label>
+                <input class="field-input" id="f-name" type="text" placeholder="Muhammad Ahmad Raza" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label">Roll Number <span class="req-star">*</span></label>
+                <input class="field-input" id="f-roll" type="text" placeholder="ME-22012" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label">
+                  Section <span class="req-star">*</span>
+                </label>
+
+                <div class="select-wrap">
+                  <select class="field-select" id="f-dept">
+                    <option value="">— Select Section —</option>
+
+                    <optgroup label="Result Section">
+                      <option value="Result Section">Result Section</option>
+                    </optgroup>
+
+                    <optgroup label="Degree Section">
+                      <option value="Degree Section">Degree Section</option>
+                    </optgroup>
+
+                    <optgroup label="External Section">
+                      <option value="External Section">External Section</option>
+                    </optgroup>
+
+                    <optgroup label="Masters Section">
+                      <option value="Masters Section">Masters Section</option>
+                    </optgroup>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label">CNIC <span class="req-star">*</span></label>
+                <input class="field-input" id="f-cnic" type="text" placeholder="42101-1234567-1" maxlength="15"
+                  oninput="fmtCnic(this)" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label">Email Address <span class="req-star">*</span></label>
+                <input class="field-input" id="f-email" type="email" placeholder="student@university.edu.pk" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label">Phone Number <span class="req-star">*</span></label>
+                <input class="field-input" id="f-phone" type="text" placeholder="0300-1234567" maxlength="12"
+                  oninput="fmtPhone(this)" />
+              </div>
+
+            </div>
+          </div>
+
+          <!-- § 2 Discipline — Searchable Autocomplete -->
+          <div class="form-section">
+            <div class="section-heading"><span class="section-dot accent"></span> Discipline / Programme</div>
+            <div class="form-grid">
+              <div class="field-group full-width">
+                <label class="field-label">Discipline <span class="req-star">*</span></label>
+                <div class="autocomplete-wrap" id="discipline-wrap">
+                  <input class="field-input" id="f-discipline" type="text"
+                    placeholder="Type to search e.g. Electrical, Civil, Software…" autocomplete="off"
+                    oninput="acFilter()" onkeydown="acKeyNav(event)" onfocus="acFilter()" onblur="acBlur()" />
+                  <div class="ac-dropdown" id="ac-dropdown"></div>
+                </div>
+                <div class="field-hint">↑↓ arrow keys to navigate · Enter or click to select · Esc to close</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- § 3 Document & Delivery -->
+          <div class="form-section">
+            <div class="section-heading"><span class="section-dot teal"></span> Document &amp; Delivery</div>
+            <div class="form-grid">
+
+              <!-- Programme Level -->
+              <div class="field-group">
+                <label class="field-label">Programme <span class="req-star">*</span></label>
+                <div class="select-wrap">
+                  <select class="field-select" id="f-level" onchange="calcFee()">
+                    <option value="">— Select Programme —</option>
+                    <option value="ug">Undergraduate</option>
+                    <option value="pg">Postgraduate</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Document Type -->
+              <div class="field-group">
+                <label class="field-label">Document Type <span class="req-star">*</span></label>
+                <div class="select-wrap">
+                  <select class="field-select" id="f-doctype" onchange="onDocChange()">
+                    <option value="">— Select Document —</option>
+                    <option value="degree">1. Issuance of Degree</option>
+                    <option value="dupdegree">2. Issuance of Duplicate Degree</option>
+                    <option value="provisional">3. Issuance of Provisional Certificate</option>
+                    <option value="marks">4. Issuance of Marks Certificate</option>
+                    <option value="transcript">5. Issuance of Transcript of Academic Record</option>
+                    <option value="verification">6. Verification of Documents</option>
+                    <option value="scrutiny">7. Scrutiny of Results per course</option>
+                    <option value="dispatch">8. Dispatch of Documents within Pakistan</option>
+                    <option value="other">9. Any other Certificate</option>
+                    <option value="emailcorr">10. Email Correspondence for sending verified documents to Foreign
+                      Universities/Foreign Agencies</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Delivery Type -->
+              <div class="field-group">
+                <label class="field-label">Delivery Type <span class="req-star">*</span></label>
+                <div class="select-wrap">
+                  <select class="field-select" id="f-delivery" onchange="calcFee()">
+                    <option value="">— Select Delivery —</option>
+                    <option value="normal">Normal (20 Working Days)</option>
+                    <option value="urgent">Urgent (10 Working Days)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Number of Copies -->
+              <input type="hidden" id="f-copies" value="1" />
+
+              <!-- Courier -->
+              <div class="field-group">
+                <label class="field-label">Courier</label>
+                <div class="select-wrap">
+                  <select class="field-select" id="f-courier" onchange="onCourierChange()">
+                    <option value="none">Not Required</option>
+                    <option value="local">Local Courier (Rs. 1,200)</option>
+                    <option value="intl">International Courier (Rs. 8,000)</option>
+                  </select>
+                </div>
+                <div id="intl-courier-wrap" style="display:none; margin-top:8px;">
+                  <div id="intl-counter" class="intl-counter">
+                    <button type="button" onclick="changeIntlCount(-1)">-</button>
+                    <input type="number" id="f-intl-count" value="1" min="1" onchange="calcFee()">
+                    <button type="button" onclick="changeIntlCount(1)">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Documents via Email -->
+              <div class="field-group">
+                <label class="field-label">Documents via Email</label>
+                <input class="field-input" id="f-email-copies" type="number" min="0" value="0"
+                  placeholder="Number of email addresses" oninput="calcFee()" />
+                <div class="field-hint">Rs. 1,000 per email address</div>
+              </div>
+
+            </div><!-- /form-grid -->
+
+            <!-- Verification Sub-section (shown only when verification is selected) -->
+            <div id="verification-sub-wrap" style="display:none; margin-top:16px;">
+              <label class="field-label" style="margin-bottom:10px; display:block;">Verification Documents <span
+                  class="req-star">*</span></label>
+              <div class="verification-grid">
+
+                <!-- Degree -->
+                <div class="verify-item">
+                  <label class="verify-title">
+                    <input type="checkbox" class="verify-check" value="verifyDegree" onchange="toggleVerify(this)">
+                    Degree
+                  </label>
+                  <div class="verify-controls">
+                    <table class="verify-table" data-doc="verifyDegree" style="display:none;">
+                      <thead>
+                        <tr>
+                          <th>Type</th>
+                          <th>Count</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>Original</td>
+                          <td>
+                            <div class="verify-counter">
+                              <button type="button" onclick="changeVerifyCount('verifyDegree','original',-1)">-</button>
+                              <input type="number" value="1" min="0" class="verify-count" data-doc="verifyDegree"
+                                data-type="original" onchange="calcFee()">
+                              <button type="button" onclick="changeVerifyCount('verifyDegree','original',1)">+</button>
+                            </div>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>Photocopy</td>
+                          <td>
+                            <div class="verify-counter">
+                              <button type="button"
+                                onclick="changeVerifyCount('verifyDegree','photocopy',-1)">-</button>
+                              <input type="number" value="1" min="0" class="verify-count" data-doc="verifyDegree"
+                                data-type="photocopy" onchange="calcFee()">
+                              <button type="button" onclick="changeVerifyCount('verifyDegree','photocopy',1)">+</button>
+                            </div>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- Provisional -->
+                <div class="verify-item">
+                  <label class="verify-title">
+                    <input type="checkbox" class="verify-check" value="verifyProv" onchange="toggleVerify(this)">
+                    Provisional
+                  </label>
+                  <div class="verify-controls">
+                    <table class="verify-table" data-doc="verifyProv" style="display:none;">
+                      <thead>
+                        <tr>
+                          <th>Type</th>
+                          <th>Count</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>Original</td>
+                          <td>
+                            <div class="verify-counter">
+                              <button type="button" onclick="changeVerifyCount('verifyProv','original',-1)">-</button>
+                              <input type="number" value="1" min="0" class="verify-count" data-doc="verifyProv"
+                                data-type="original" onchange="calcFee()">
+                              <button type="button" onclick="changeVerifyCount('verifyProv','original',1)">+</button>
+                            </div>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>Photocopy</td>
+                          <td>
+                            <div class="verify-counter">
+                              <button type="button" onclick="changeVerifyCount('verifyProv','photocopy',-1)">-</button>
+                              <input type="number" value="1" min="0" class="verify-count" data-doc="verifyProv"
+                                data-type="photocopy" onchange="calcFee()">
+                              <button type="button" onclick="changeVerifyCount('verifyProv','photocopy',1)">+</button>
+                            </div>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- Marks -->
+                <div class="verify-item">
+                  <label class="verify-title">
+                    <input type="checkbox" class="verify-check" value="verifyMarks" onchange="toggleVerify(this)">
+                    Marks
+                  </label>
+                  <div class="verify-controls">
+                    <table class="verify-table" data-doc="verifyMarks" style="display:none;">
+                      <thead>
+                        <tr>
+                          <th>Type</th>
+                          <th>Count</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>Original</td>
+                          <td>
+                            <div class="verify-counter">
+                              <button type="button" onclick="changeVerifyCount('verifyMarks','original',-1)">-</button>
+                              <input type="number" value="1" min="0" class="verify-count" data-doc="verifyMarks"
+                                data-type="original" onchange="calcFee()">
+                              <button type="button" onclick="changeVerifyCount('verifyMarks','original',1)">+</button>
+                            </div>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>Photocopy</td>
+                          <td>
+                            <div class="verify-counter">
+                              <button type="button" onclick="changeVerifyCount('verifyMarks','photocopy',-1)">-</button>
+                              <input type="number" value="1" min="0" class="verify-count" data-doc="verifyMarks"
+                                data-type="photocopy" onchange="calcFee()">
+                              <button type="button" onclick="changeVerifyCount('verifyMarks','photocopy',1)">+</button>
+                            </div>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- Transcript -->
+                <div class="verify-item">
+                  <label class="verify-title">
+                    <input type="checkbox" class="verify-check" value="verifyTrans" onchange="toggleVerify(this)">
+                    Transcript
+                  </label>
+                  <div class="verify-controls">
+                    <table class="verify-table" data-doc="verifyTrans" style="display:none;">
+                      <thead>
+                        <tr>
+                          <th>Type</th>
+                          <th>Count</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>Original</td>
+                          <td>
+                            <div class="verify-counter">
+                              <button type="button" onclick="changeVerifyCount('verifyTrans','original',-1)">-</button>
+                              <input type="number" value="1" min="0" class="verify-count" data-doc="verifyTrans"
+                                data-type="original" onchange="calcFee()">
+                              <button type="button" onclick="changeVerifyCount('verifyTrans','original',1)">+</button>
+                            </div>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>Photocopy</td>
+                          <td>
+                            <div class="verify-counter">
+                              <button type="button" onclick="changeVerifyCount('verifyTrans','photocopy',-1)">-</button>
+                              <input type="number" value="1" min="0" class="verify-count" data-doc="verifyTrans"
+                                data-type="photocopy" onchange="calcFee()">
+                              <button type="button" onclick="changeVerifyCount('verifyTrans','photocopy',1)">+</button>
+                            </div>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+              </div><!-- /verification-grid -->
+            </div><!-- /verification-sub-wrap -->
+
+            <!-- Fee Panel — always visible -->
+            <div class="fee-panel" style="margin-top:20px;">
+              <div class="fee-panel-left">
+                <div class="fee-label-text">Total Calculated Fee</div>
+                <div class="fee-amount">Rs. <span id="fee-amount">0</span></div>
+                <div class="fee-breakdown" id="fee-breakdown">Select document type and delivery</div>
+              </div>
+              <div class="fee-panel-right">
+                <div class="delivery-badge" id="delivery-badge" style="display:none;">—</div>
+                <div class="copies-tag" id="copies-tag" style="display:none;"></div>
+              </div>
+            </div>
+
+          </div><!-- /form-section §3 -->
+
+          <!-- § 4 System Fields -->
+          <div class="form-section">
+            <div class="section-heading"><span class="section-dot gold"></span> System Fields (Auto-filled)</div>
+            <div class="form-grid">
+              <div class="field-group">
+                <label class="field-label">Request ID</label>
+                <input class="field-input readonly" id="f-reqid" readonly />
+              </div>
+              <div class="field-group">
+                <label class="field-label">Submission Date &amp; Time</label>
+                <input class="field-input readonly" id="f-datetime" readonly />
+              </div>
+              <div class="field-group">
+                <label class="field-label">Processed By (Operator)</label>
+                <input class="field-input readonly" id="f-operator" readonly />
+              </div>
+              <div class="field-group">
+                <label class="field-label">Initial Status</label>
+                <input class="field-input readonly" value="Pending (Auto-assigned)" readonly />
+              </div>
+            </div>
+          </div>
+
+          <!-- Form Actions — "Show Today's Records" button REMOVED -->
+          <div class="form-actions">
+            <button class="btn-secondary" onclick="resetEntryForm()">Clear Form</button>
+            <button class="btn-primary" onclick="submitRequest()">
+              <svg viewBox="0 0 24 24">
+                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+              </svg>
+              Submit Request
+            </button>
+          </div>
+
+        </div><!-- /form-card -->
+
+      </div><!-- /page-content -->
+    </main>
+
+    <!-- ══ PAGE: COUNTER RECORDS (full records view) ══ -->
+    <main class="page" id="page-counter-records">
+      <div class="page-content">
+
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">Records</h2>
+            <p class="page-sub">All document requests — search, filter and view details</p>
+          </div>
+          <button class="btn-primary sm" onclick="exportCounterCSV()">
+            <svg viewBox="0 0 24 24">
+              <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />
+            </svg>
+            Export CSV
+          </button>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="stats-row" id="counter-stats-row">
+          <div class="stat-box">
+            <div class="stat-num" id="cr-total">0</div>
+            <div class="stat-lbl">Total</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num orange" id="cr-pending">0</div>
+            <div class="stat-lbl">Pending</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num green" id="cr-completed">0</div>
+            <div class="stat-lbl">Completed</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" style="color:#166534" id="cr-received">0</div>
+            <div class="stat-lbl">Received</div>
+          </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+            </svg>
+            <input type="text" id="cr-search" placeholder="Search name, ID, roll, CNIC, discipline…"
+              oninput="renderCounterRecordsTable()" />
+          </div>
+
+          <div class="select-wrap sm">
+            <select class="field-select" id="cr-filter-delivery" onchange="renderCounterRecordsTable()">
+              <option value="">All Delivery</option>
+              <option value="Normal">Normal</option>
+              <option value="Urgent">Urgent</option>
+            </select>
+          </div>
+          <div class="select-wrap sm">
+            <select class="field-select" id="cr-filter-doc" onchange="renderCounterRecordsTable()">
+              <option value="">All Documents</option>
+              <option value="degree">1. Issuance of Degree</option>
+              <option value="dupdegree">2. Issuance of Duplicate Degree</option>
+              <option value="provisional">3. Issuance of Provisional Certificate</option>
+              <option value="marks">4. Issuance of Marks Certificate</option>
+              <option value="transcript">5. Issuance of Transcript of Academic Record</option>
+              <option value="verification">6. Verification of Documents</option>
+              <option value="scrutiny">7. Scrutiny of Results per course</option>
+              <option value="dispatch">8. Dispatch of Documents within Pakistan</option>
+              <option value="other">9. Any other Certificate</option>
+              <option value="emailcorr">10. Email Correspondence</option>
+            </select>
+          </div>
+          <div class="select-wrap sm">
+            <select class="field-select" id="cr-filter-section" onchange="renderCounterRecordsTable()">
+              <option value="">All Sections</option>
+              <option value="Result Section">Result Section</option>
+              <option value="Degree Section">Degree Section</option>
+              <option value="External Section">External Section</option>
+              <option value="Masters Section">Masters Section</option>
+            </select>
+          </div>
+          <div class="filter-count" id="cr-filter-count">— records</div>
+        </div>
+
+        <!-- In / Out / Job Done Tabs -->
+        <div class="in-out-tabs">
+          <button class="in-out-tab" id="ctr-tab-out" onclick="switchCounterTab('out')">
+            📤 Out <span class="tab-count" id="ctr-out-count">0</span>
+          </button>
+          <button class="in-out-tab active" id="ctr-tab-in" onclick="switchCounterTab('in')">
+            📥 In <span class="tab-count" id="ctr-in-count">0</span>
+          </button>
+          <button class="in-out-tab" id="ctr-tab-done" onclick="switchCounterTab('done')">
+            Job Done <span class="tab-count" id="ctr-done-count">0</span>
+          </button>
+        </div>
+
+        <div class="table-card">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Req ID</th>
+                  <th>Student</th>
+                  <th>Roll No.</th>
+                  <th>Discipline</th>
+                  <th>Document</th>
+                  <th>Programme</th>
+                  <th>Copies</th>
+                  <th>Delivery</th>
+                  <th>Fee</th>
+                  <th id="counter-routed-th">Routed From</th>
+                  <th>Submitted</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="counter-records-body">
+                <tr>
+                  <td colspan="13" class="empty-row">No records found</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- ══ PAGE: DEPARTMENT QUEUE ══ -->
+    <main class="page" id="page-dept">
+      <div class="page-content">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">Request Queue</h2>
+            <p class="page-sub" id="dept-page-sub">Requests assigned to your department</p>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-num" id="ds-total">0</div>
+            <div class="stat-lbl">Total</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num orange" id="ds-pending">0</div>
+            <div class="stat-lbl">Pending</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num green" id="ds-completed">0</div>
+            <div class="stat-lbl">Completed</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" style="color:#166534" id="ds-received">0</div>
+            <div class="stat-lbl">Received</div>
+          </div>
+        </div>
+
+
+        <div class="filter-bar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+            </svg>
+            <input type="text" id="dept-search" placeholder="Search name, ID, roll…"
+              oninput="deptActiveTab==='out' ? renderDeptOutTable() : renderDeptTable()" />
+          </div>
+          <div class="select-wrap sm"><select class="field-select" id="dept-filter-delivery"
+              onchange="deptActiveTab==='out' ? renderDeptOutTable() : renderDeptTable()">
+              <option value="">All Delivery</option>
+              <option value="normal">Normal</option>
+              <option value="urgent">Urgent</option>
+            </select></div>
+          <div class="select-wrap sm"><select class="field-select" id="dept-filter-doc"
+              onchange="deptActiveTab==='out' ? renderDeptOutTable() : renderDeptTable()">
+              <option value="">All Documents</option>
+              <option value="degree">1. Issuance of Degree</option>
+              <option value="dupdegree">2. Issuance of Duplicate Degree</option>
+              <option value="provisional">3. Issuance of Provisional Certificate</option>
+              <option value="marks">4. Issuance of Marks Certificate</option>
+              <option value="transcript">5. Issuance of Transcript of Academic Record</option>
+              <option value="verification">6. Verification of Documents</option>
+              <option value="scrutiny">7. Scrutiny of Results per course</option>
+              <option value="dispatch">8. Dispatch of Documents within Pakistan</option>
+              <option value="other">9. Any other Certificate</option>
+              <option value="emailcorr">10. Email Correspondence for sending verified documents to Foreign
+                Universities/Foreign Agencies</option>
+            </select></div>
+          <div class="filter-count" id="dept-filter-count">— records</div>
+        </div>
+
+         <!-- In / Out Tabs -->
+        <div class="in-out-tabs">
+          <button class="in-out-tab active" id="tab-in" onclick="switchDeptTab('in')">
+            📥 In <span class="tab-count" id="tab-in-count">0</span>
+          </button>
+          <button class="in-out-tab" id="tab-out" onclick="switchDeptTab('out')">
+            📤 Out <span class="tab-count" id="tab-out-count">0</span>
+          </button>
+          <button class="in-out-tab" id="tab-done" onclick="switchDeptTab('done')">
+            Job Done <span class="tab-count" id="tab-done-count">0</span>
+          </button>
+        </div>
+
+        <div class="table-card">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Req ID</th>
+                  <th>Student</th>
+                  <th>Roll No.</th>
+                  <th>Discipline</th>
+                  <th>Document</th>
+                  <th>Programme</th>
+                  <th>Copies</th>
+                  <th>Delivery</th>
+                  <th>Fee</th>
+                  <th>Submitted</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="dept-tbody">
+                <tr>
+                  <td colspan="12" class="empty-row">Loading…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ══ PAGE: ADMIN DASHBOARD ══ -->
+    <main class="page" id="page-admin-dash">
+      <div class="page-content">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">Dashboard</h2>
+            <p class="page-sub">Live overview of all document requests</p>
+          </div>
+        </div>
+        <div class="kpi-grid" id="admin-kpi"></div>
+        <div class="charts-grid" id="admin-charts"></div>
+        <div class="table-card">
+          <div class="table-card-header">
+            <h3>Recent Requests</h3>
+            <button class="btn-secondary sm" onclick="showPage('page-admin-requests')">View All →</button>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Student</th>
+                  <th>Discipline</th>
+                  <th>Document</th>
+                  <th>Programme</th>
+                  <th>Copies</th>
+                  <th>Routed To</th>
+                  <th>Delivery</th>
+                  <th>Fee</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="admin-recent-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ══ PAGE: ADMIN ALL REQUESTS ══ -->
+    <main class="page" id="page-admin-requests">
+      <div class="page-content">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">All Requests</h2>
+            <p class="page-sub">Full control — view, update status, delete, export</p>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+            </svg>
+            <input type="text" id="admin-search" placeholder="Search name, ID, roll, CNIC, discipline…"
+              oninput="renderAdminTable()" />
+          </div>
+          <div class="select-wrap sm"><select class="field-select" id="admin-filter-doc" onchange="renderAdminTable()">
+              <option value="">All Documents</option>
+              <option value="degree">1. Issuance of Degree</option>
+              <option value="dupdegree">2. Issuance of Duplicate Degree</option>
+              <option value="provisional">3. Issuance of Provisional Certificate</option>
+              <option value="marks">4. Issuance of Marks Certificate</option>
+              <option value="transcript">5. Issuance of Transcript of Academic Record</option>
+              <option value="verification">6. Verification of Documents</option>
+              <option value="scrutiny">7. Scrutiny of Results per course</option>
+              <option value="dispatch">8. Dispatch of Documents within Pakistan</option>
+              <option value="other">9. Any other Certificate</option>
+              <option value="emailcorr">10. Email Correspondence for sending verified documents to Foreign
+                Universities/Foreign Agencies</option>
+            </select></div>
+          <div class="select-wrap sm"><select class="field-select" id="admin-filter-dept" onchange="renderAdminTable()">
+              <option value="">Section</option>
+              <option>Result Section</option>
+              <option>Masters Section</option>
+              <option>Degree Section</option>
+              <option>External Section</option>
+            </select></div>
+          <div class="select-wrap sm"><select class="field-select" id="admin-filter-delivery"
+              onchange="renderAdminTable()">
+              <option value="">All Delivery</option>
+              <option>Normal</option>
+              <option>Urgent</option>
+            </select></div>
+          <div class="filter-count" id="admin-filter-count">— records</div>
+          <button class="btn-primary sm" onclick="exportCSV()">
+            <svg viewBox="0 0 24 24">
+              <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />
+            </svg>
+            Export CSV
+          </button>
+        </div>
+
+        <div class="table-card">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Req ID</th>
+                  <th>Student</th>
+                  <th>Roll No.</th>
+                  <th>Institution</th>
+                  <th>Discipline</th>
+                  <th>Document</th>
+                  <th>Programm</th>
+                  <th>Copies</th>
+                  <th>Routed To</th>
+                  <th>Delivery</th>
+                  <th>Fee</th>
+                  <th>Submitted</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ══ PAGE: ADMIN REPORTS ══ -->
+    <main class="page" id="page-admin-reports">
+      <div class="page-content">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">Reports &amp; Analytics</h2>
+            <p class="page-sub">Detailed breakdown of all document requests</p>
+          </div>
+        </div>
+        <div id="reports-content"></div>
+      </div>
+    </main>
+
+  </div><!-- end #app -->
+
+  <!-- Transfer Modal -->
+  <div class="modal-overlay" id="transfer-modal-overlay">
+    <div class="modal-box" style="max-width:420px">
+      <div class="modal-header">
+        <div>
+          <div class="modal-req-id" id="transfer-modal-req-id">—</div>
+          <div class="modal-student">Transfer to another section</div>
+        </div>
+        <button class="modal-close" onclick="closeTransferModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-group" style="margin-bottom:16px">
+          <label class="field-label">Send To <span class="req-star">*</span></label>
+          <div class="select-wrap">
+            <select class="field-select" id="transfer-dest">
+              <option value="">— Select Section —</option>
+              <option value="Result Section">Result Section</option>
+              <option value="Degree Section">Degree Section</option>
+              <option value="External Section">External Section</option>
+              <option value="Masters Section">Masters Section</option>
+              <option value="Counter">Counter</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-group" style="margin-bottom:20px">
+          <label class="field-label">Note (optional)</label>
+          <input class="field-input" id="transfer-note" type="text"
+            placeholder="e.g. Degree verified, sending for transcript" />
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end">
+          <button class="btn-secondary" onclick="closeTransferModal()">Cancel</button>
+          <button class="btn-primary" onclick="confirmTransfer()">
+            <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:white;margin-right:4px">
+              <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+            </svg>
+            Transfer
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail Modal -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <div class="modal-req-id" id="modal-req-id">—</div>
+          <div class="modal-student" id="modal-student">—</div>
+        </div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-grid" id="modal-detail-grid"></div>
+      </div>
+    </div>
+  </div> 
+
+  <div id="toast-container"></div>
+  <script src="app.js"></script>
+
+</body>
+
+</html>
